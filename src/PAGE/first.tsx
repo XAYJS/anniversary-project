@@ -3,6 +3,22 @@ import { motion, AnimatePresence } from "framer-motion";
 import ConfettiExplosion from "react-confetti-explosion";
 import { useNavigate } from "react-router-dom";
 
+interface RainItem {
+  id: string;
+  type: "gift" | "rose";
+  emoji: string;
+  isFake: boolean;
+  fakeMessage?: string;
+  left: string;
+  duration: number;
+  delay: number;
+  sway: number;
+}
+
+interface InteractiveGiftRainProps {
+  onFakeGift: (message: string) => void;
+}
+
 const confettiParams = {
   force: 0.85,
   duration: 4500,
@@ -19,9 +35,9 @@ const FAKE_GIFT_MESSAGES = [
 ];
 
 export const First = () => {
-  const [opened, setOpened] = useState(false);
-  const [exploding, setExploding] = useState(false);
-  const [fakeToast, setFakeToast] = useState(null);
+  const [opened, setOpened] = useState<boolean>(false);
+  const [exploding, setExploding] = useState<boolean>(false);
+  const [fakeToast, setFakeToast] = useState<string | null>(null);
 
   const handleOpen = () => {
     if (opened) return;
@@ -33,7 +49,7 @@ export const First = () => {
     }, confettiParams.duration);
   };
 
-  const handleFakeGift = (message) => {
+  const handleFakeGift = (message: string) => {
     setFakeToast(message);
     setTimeout(() => {
       setFakeToast((prev) => (prev === message ? null : prev));
@@ -233,12 +249,12 @@ const CuteLoveRain = () => {
 };
 
 /* --- INTERACTIVE FALLING GIFTS (REAL + 4 FAKE) & CLICKABLE ROSES --- */
-const InteractiveGiftRain = ({ onFakeGift }) => {
+const InteractiveGiftRain = ({ onFakeGift }: InteractiveGiftRainProps) => {
   const navigate = useNavigate();
 
-  const items = useMemo(() => {
+  const items = useMemo<RainItem[]>(() => {
     // 14 total gifts: first 4 are fake, remaining 10 navigate to /second
-    const gifts = Array.from({ length: 14 }).map((_, i) => ({
+    const gifts: RainItem[] = Array.from({ length: 14 }).map((_, i) => ({
       id: `gift-${i}`,
       type: "gift",
       emoji: "🎁",
@@ -251,7 +267,7 @@ const InteractiveGiftRain = ({ onFakeGift }) => {
     }));
 
     // 10 clickable roses -> navigate to /rose
-    const roses = Array.from({ length: 10 }).map((_, i) => ({
+    const roses: RainItem[] = Array.from({ length: 10 }).map((_, i) => ({
       id: `rose-${i}`,
       type: "rose",
       emoji: "🌹",
@@ -265,13 +281,13 @@ const InteractiveGiftRain = ({ onFakeGift }) => {
     return [...gifts, ...roses];
   }, []);
 
-  const handleItemClick = (item) => {
+  const handleItemClick = (item: RainItem) => {
     if (item.type === "rose") {
-      navigate("/rose"); // Change this route to match your rose page
+      navigate("/rose");
       return;
     }
 
-    if (item.isFake) {
+    if (item.isFake && item.fakeMessage) {
       onFakeGift(item.fakeMessage);
       return;
     }
@@ -281,7 +297,7 @@ const InteractiveGiftRain = ({ onFakeGift }) => {
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-30">
-      {items.map((item) => (
+      {items.map((item: RainItem) => (
         <motion.button
           key={item.id}
           type="button"
